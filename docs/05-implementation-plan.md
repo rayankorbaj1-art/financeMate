@@ -55,8 +55,8 @@ failures will be communicated without discarding entered form values.
 
 ## Planned API
 
-The `GET` read endpoints below are implemented in `src/server.js`. The
-`POST`, `PUT`, and `DELETE` transaction endpoints remain planned.
+The `GET`, `POST`, `PUT`, and `DELETE` endpoints below are implemented
+in `src/server.js`. Transaction forms remain planned.
 
 ### `GET /api/summary?month=2026-11`
 
@@ -84,31 +84,35 @@ The `GET` read endpoints below are implemented in `src/server.js`. The
 
 - **Input:** JSON with `date`, `description`, `category`, `type`, and `amount`.
   The server assigns a unique, stable ID.
-- **Output:** `201` with the created transaction, including its ID.
-- **Validation and errors:** Date must be a valid calendar date in
-  `YYYY-MM-DD`; description and category must be trimmed, non-empty text;
-  type must be `income` or `expense`; amount must be a positive whole number
-  of ISK. Invalid input returns `400` with field-level JSON errors. A
-  persistence failure returns `500` with a JSON error and no success response.
+- **Output:** `201` with the created transaction record directly, including
+  the server-generated ID.
+- **Validation and errors:** Date must be a real `YYYY-MM-DD` calendar date;
+  description and category must be trimmed, non-empty text; type must be
+  `income` or `expense`; amount must be a positive whole-number ISK value
+  within the safe-integer range. Clients cannot supply IDs or unknown fields.
+  Invalid fields or malformed JSON return `400`; exhausted IDs return `409`;
+  persistence failures return a generic `500` JSON error.
 
 ### `PUT /api/transactions/:id`
 
 - **Input:** The transaction ID in the path and JSON with the editable fields:
   `date`, `description`, `category`, `type`, and `amount`. The ID is not
   editable.
-- **Output:** `200` with the updated transaction, retaining its original ID.
+- **Output:** `200` with the updated transaction record directly, retaining
+  its original ID.
 - **Validation and errors:** The same field rules as `POST` apply. Invalid
-  input returns `400` with field-level JSON errors; an unknown ID returns
-  `404` with a JSON error; a persistence failure returns `500` with a JSON
-  error and no success response.
+  input returns `400` with field-level JSON errors; malformed JSON returns
+  `400`; an unknown ID returns `404`; persistence failures return a generic
+  `500` JSON error.
 
 ### `DELETE /api/transactions/:id`
 
 - **Input:** The transaction ID in the path; the client will request deletion
   only after user confirmation.
-- **Output:** `200` with a JSON confirmation identifying the deleted ID.
-- **Validation and errors:** An unknown ID returns `404` with a JSON error. A
-  persistence failure returns `500` with a JSON error and no success response.
+- **Output:** `204` with no response body.
+- **Validation and errors:** An unknown ID returns `404`; persistence failures
+  return a generic `500` JSON error. The persistent allocator does not reuse
+  deleted IDs.
 
 ## Build order
 
@@ -121,7 +125,8 @@ The `GET` read endpoints below are implemented in `src/server.js`. The
 4. Implement summary and transaction read endpoints (completed in Issue 6).
 5. Build the dashboard with monthly calculations and category navigation.
 6. Build transaction listing, search, and filters.
-7. Implement create, edit, and delete endpoints and transaction forms.
+7. Implement create, edit, and delete endpoints (completed in Issue 7); build
+   transaction forms separately.
 8. Verify month/category navigation, filters, persistence, and repeat imports.
 9. Document setup and usage.
 

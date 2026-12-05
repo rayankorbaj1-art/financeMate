@@ -21,6 +21,13 @@ class StarterDataValidationError extends Error {
   }
 }
 
+class TransactionIdExhaustedError extends Error {
+  constructor() {
+    super('Transaction ID space is exhausted; txn-NNN supports values only through txn-999.');
+    this.name = 'TransactionIdExhaustedError';
+  }
+}
+
 function resolveDatabasePath(databasePath = DEFAULT_DATABASE_PATH) {
   return databasePath === ':memory:' ? databasePath : path.resolve(databasePath);
 }
@@ -152,34 +159,39 @@ function setupDatabase(options = {}) {
   }
 }
 
+function allocateNextId(database) {
+  database.prepare(`
+    INSERT OR IGNORE INTO transaction_id_sequence (singleton, last_value)
+    VALUES (1, 0)
+  `).run();
+
+  const sequence = database.prepare(`
+    SELECT last_value FROM transaction_id_sequence WHERE singleton = 1
+  `).get();
+  const result = database.prepare(`
+    SELECT COALESCE(MAX(CAST(substr(id, 5, 3) AS INTEGER)), 0) AS max_id
+    FROM transactions
+  `).get();
+  const nextValue = Math.max(sequence.last_value, result.max_id) + 1;
+  if (nextValue > 999) {
+    throw new TransactionIdExhaustedError();
+  }
+
+  database.prepare(`
+    UPDATE transaction_id_sequence SET last_value = ? WHERE singleton = 1
+  `).run(nextValue);
+  return `txn-${String(nextValue).padStart(3, '0')}`;
+}
+
 function generateNextId(database) {
   let transactionOpen = false;
   try {
     database.exec('BEGIN IMMEDIATE');
     transactionOpen = true;
-    database.prepare(`
-      INSERT OR IGNORE INTO transaction_id_sequence (singleton, last_value)
-      VALUES (1, 0)
-    `).run();
-
-    const sequence = database.prepare(`
-      SELECT last_value FROM transaction_id_sequence WHERE singleton = 1
-    `).get();
-    const result = database.prepare(`
-      SELECT COALESCE(MAX(CAST(substr(id, 5, 3) AS INTEGER)), 0) AS max_id
-      FROM transactions
-    `).get();
-    const nextValue = Math.max(sequence.last_value, result.max_id) + 1;
-    if (nextValue > 999) {
-      throw new Error('Transaction ID space is exhausted; txn-NNN supports values only through txn-999.');
-    }
-
-    database.prepare(`
-      UPDATE transaction_id_sequence SET last_value = ? WHERE singleton = 1
-    `).run(nextValue);
+    const id = allocateNextId(database);
     database.exec('COMMIT');
     transactionOpen = false;
-    return `txn-${String(nextValue).padStart(3, '0')}`;
+    return id;
   } catch (error) {
     if (transactionOpen) {
       try {
@@ -188,6 +200,42 @@ function generateNextId(database) {
         throw new AggregateError(
           [error, rollbackError],
           `ID generation failed and rollback also failed: ${error.message}`,
+        );
+      }
+    }
+    throw error;
+  }
+}
+
+function insertNewTransaction(database, transaction) {
+  let transactionOpen = false;
+  try {
+    database.exec('BEGIN IMMEDIATE');
+    transactionOpen = true;
+    const id = allocateNextId(database);
+    database.prepare(INSERT_TRANSACTION_SQL).run(
+      id,
+      transaction.date,
+      transaction.description,
+      transaction.category,
+      transaction.type,
+      transaction.amount,
+    );
+    const saved = database.prepare(`
+      SELECT id, date, description, category, type, amount
+      FROM transactions WHERE id = ?
+    `).get(id);
+    database.exec('COMMIT');
+    transactionOpen = false;
+    return saved;
+  } catch (error) {
+    if (transactionOpen) {
+      try {
+        database.exec('ROLLBACK');
+      } catch (rollbackError) {
+        throw new AggregateError(
+          [error, rollbackError],
+          `Transaction creation failed and rollback also failed: ${error.message}`,
         );
       }
     }
@@ -236,7 +284,9 @@ if (require.main === module) {
 module.exports = {
   DEFAULT_DATABASE_PATH,
   StarterDataValidationError,
+  TransactionIdExhaustedError,
   generateNextId,
+  insertNewTransaction,
   importTransactions,
   openDatabase,
   setupDatabase,

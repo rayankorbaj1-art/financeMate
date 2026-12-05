@@ -84,9 +84,9 @@ and amounts before database import.
 ## Development status
 
 The project includes its documentation, starter dataset, data dictionary,
-Node.js dependency setup, and data profiler. Database setup logic, the Express
-server's read-only API, and SQLite storage are available. The frontend and
-transaction mutation endpoints are planned but not yet implemented.
+Node.js dependency setup, data profiler, database setup logic, SQLite storage,
+and transaction API. The API supports creating, editing, and deleting
+transactions; browser pages remain planned.
 
 ## Running the server
 
@@ -97,11 +97,11 @@ npm start
 ```
 
 By default, the server listens at `http://127.0.0.1:3000`. It opens
-`src/db/database.sqlite` in read-only mode and never imports starter data.
+`src/db/database.sqlite` for reads and writes and never imports starter data.
 If the database or transaction table is missing, startup instructs you to run
 `npm run db:setup`.
 
-## Read-only API
+## API endpoints
 
 ### `GET /api/transactions`
 
@@ -170,6 +170,33 @@ An empty month returns zero income, expenses, and difference, with an empty
 Invalid month or type parameters return HTTP `400`; database query failures
 return HTTP `500`. Both use a JSON body with an `error` message, for example
 `{"error":"The \"type\" parameter must be \"income\" or \"expense\"."}`.
+
+### POST /api/transactions
+
+Creates a transaction from the five editable fields. The server assigns the
+ID and returns the saved record directly with HTTP `201`. Dates must be real
+`YYYY-MM-DD` dates; descriptions and categories must be trimmed, non-empty
+text; type must be `income` or `expense`; amount must be a positive safe
+whole-number ISK value. Clients must not submit an ID or unknown fields.
+
+Invalid fields and malformed JSON return HTTP `400`; field errors are
+returned in an `errors` object. Exhausted `txn-NNN` IDs return HTTP `409`.
+Database failures return HTTP `500` without internal details.
+
+### PUT /api/transactions/:id
+
+Replaces all five editable fields using the same JSON input and validation as
+`POST`. The ID is taken from the URL, cannot be changed in the body, and is
+preserved in the directly returned record (HTTP `200`). Invalid input returns
+HTTP `400` with field-level errors; an unknown ID returns HTTP `404`;
+database failures return HTTP `500`.
+
+### DELETE /api/transactions/:id
+
+Deletes the transaction identified by the URL and returns HTTP `204` with no
+response body. An unknown ID returns HTTP `404`; database failures return
+HTTP `500`. The persistent ID allocator is not decremented, so deleted IDs
+are not reused.
 
 ## Future upgrade: category budgets
 

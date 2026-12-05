@@ -10,6 +10,7 @@ const ALLOWED_TYPES = new Set(['income', 'expense']);
 const STARTER_MONTHS = new Set(['2026-10', '2026-11']);
 const EXPECTED_RECORD_COUNT = 20;
 const ID_PATTERN = /^txn-\d{3}$/;
+const EDITABLE_TRANSACTION_FIELDS = ['date', 'description', 'category', 'type', 'amount'];
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -34,6 +35,46 @@ function sortedCounts(counts) {
 
 function createIssue(position, id, field, reason) {
   return { position, id, field, reason };
+}
+
+function validateTransactionFields(record) {
+  const errors = Object.create(null);
+
+  if (!isRecord(record)) {
+    return { body: 'must be a JSON object' };
+  }
+
+  for (const field of EDITABLE_TRANSACTION_FIELDS) {
+    if (!Object.prototype.hasOwnProperty.call(record, field)) {
+      errors[field] = 'required field is missing';
+    }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(record, 'date') && !isValidCalendarDate(record.date)) {
+    errors.date = 'must be a real calendar date formatted as YYYY-MM-DD';
+  }
+  for (const field of ['description', 'category']) {
+    if (!Object.prototype.hasOwnProperty.call(record, field)) {
+      continue;
+    }
+    if (typeof record[field] !== 'string') {
+      errors[field] = 'must be a string';
+    } else if (record[field].trim().length === 0) {
+      errors[field] = 'must contain non-whitespace text';
+    } else if (record[field] !== record[field].trim()) {
+      errors[field] = 'must be trimmed with no surrounding whitespace';
+    }
+  }
+  if (Object.prototype.hasOwnProperty.call(record, 'type')
+    && (typeof record.type !== 'string' || !ALLOWED_TYPES.has(record.type))) {
+    errors.type = 'must be exactly income or expense';
+  }
+  if (Object.prototype.hasOwnProperty.call(record, 'amount')
+    && (!Number.isSafeInteger(record.amount) || record.amount <= 0)) {
+    errors.amount = 'must be a positive whole-number ISK amount within the supported numeric range';
+  }
+
+  return errors;
 }
 
 function validateTransactions(records) {
@@ -74,16 +115,14 @@ function validateTransactions(records) {
 
     if (!isRecord(record)) {
       issues.push(createIssue(position, null, '(record)', 'must be a JSON object'));
-    }
-
-    for (const field of REQUIRED_FIELDS) {
-      if (!isRecord(record) || !Object.prototype.hasOwnProperty.call(record, field)) {
-        issues.push(createIssue(position, recordId, field, 'required field is missing'));
-      }
-    }
-
-    if (!isRecord(record)) {
       return;
+    }
+
+    if (!Object.prototype.hasOwnProperty.call(record, 'id')) {
+      issues.push(createIssue(position, recordId, 'id', 'required field is missing'));
+    }
+    for (const [field, reason] of Object.entries(validateTransactionFields(record))) {
+      issues.push(createIssue(position, recordId, field, reason));
     }
 
     for (const field of Object.keys(record)) {
@@ -102,9 +141,7 @@ function validateTransactions(records) {
       seenIds.add(record.id);
     }
 
-    if (!isValidCalendarDate(record.date)) {
-      issues.push(createIssue(position, recordId, 'date', 'must be a real calendar date formatted as YYYY-MM-DD'));
-    } else {
+    if (isValidCalendarDate(record.date)) {
       const month = record.date.slice(0, 7);
       increment(countsByMonth, month);
       if (STARTER_MONTHS.has(month)) {
@@ -114,36 +151,13 @@ function validateTransactions(records) {
       }
     }
 
-    for (const field of ['description', 'category']) {
-      const value = record[field];
-      if (typeof value !== 'string') {
-        if (Object.prototype.hasOwnProperty.call(record, field)) {
-          issues.push(createIssue(position, recordId, field, 'must be a string'));
-        }
-      } else if (value.trim().length === 0) {
-        issues.push(createIssue(position, recordId, field, 'must contain non-whitespace text'));
-      } else if (value !== value.trim()) {
-        issues.push(createIssue(position, recordId, field, 'must be trimmed with no surrounding whitespace'));
-      }
-    }
-
     if (typeof record.type === 'string') {
       increment(countsByType, record.type);
       typeValues.add(record.type);
-    } else if (Object.prototype.hasOwnProperty.call(record, 'type')) {
-      issues.push(createIssue(position, recordId, 'type', 'must be a string containing income or expense'));
-    }
-    if (typeof record.type === 'string' && !ALLOWED_TYPES.has(record.type)) {
-      issues.push(createIssue(position, recordId, 'type', 'must be exactly income or expense'));
     }
 
     if (typeof record.category === 'string') {
       increment(countsByCategory, record.category.length === 0 ? '(blank)' : record.category);
-    }
-
-    if (Object.prototype.hasOwnProperty.call(record, 'amount')
-      && (!Number.isSafeInteger(record.amount) || record.amount <= 0)) {
-      issues.push(createIssue(position, recordId, 'amount', 'must be a positive whole-number ISK amount'));
     }
   });
 
@@ -265,5 +279,6 @@ if (require.main === module) {
 module.exports = {
   DEFAULT_DATASET_PATH,
   loadAndProfile,
+  validateTransactionFields,
   validateTransactions,
 };
