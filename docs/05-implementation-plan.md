@@ -55,8 +55,8 @@ failures will be communicated without discarding entered form values.
 
 ## Planned API
 
-These endpoints describe planned behavior; they are not statements that the
-features have been implemented.
+The `GET` read endpoints below are implemented in `src/server.js`. The
+`POST`, `PUT`, and `DELETE` transaction endpoints remain planned.
 
 ### `GET /api/summary?month=2026-11`
 
@@ -118,7 +118,7 @@ features have been implemented.
 3. During explicit setup, create the SQLite schema at
    `src/db/database.sqlite` and import validated starter data; exclude the
    generated database files from Git.
-4. Implement summary and transaction read endpoints.
+4. Implement summary and transaction read endpoints (completed in Issue 6).
 5. Build the dashboard with monthly calculations and category navigation.
 6. Build transaction listing, search, and filters.
 7. Implement create, edit, and delete endpoints and transaction forms.
