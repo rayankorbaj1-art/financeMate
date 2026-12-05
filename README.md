@@ -86,8 +86,7 @@ and amounts before database import.
 The project includes its documentation, starter dataset, data dictionary,
 Node.js dependency setup, data profiler, database setup logic, SQLite storage,
 transaction API, monthly dashboard, and transaction browsing with search,
-filters, and dashboard category navigation. Transaction creation, editing,
-and deletion are available through the API; browser forms remain planned.
+filters, dashboard category navigation, and transaction management forms.
 
 ## Running the server
 
@@ -137,6 +136,41 @@ To verify browsing, open the transaction page with no filters, then try
 search text, a year-month, category, and type individually and in combination.
 Use a dashboard category link to check that only its selected month's
 expenses appear, then clear the filters to restore all records.
+
+## Transaction management
+
+On the Transactions page, choose **Add transaction** to open the form or
+choose **Edit** beside a row to update it. Enter a real date, description,
+free-text category, income or expense type, and positive whole-number ISK
+amount. Text fields are trimmed before submission. The form shows field-level
+validation errors, preserves values when saving fails, and disables Save while
+a request is in progress. IDs are assigned by the server and are never shown
+as editable fields.
+
+Choose **Delete** beside a row to review the transaction details, then use
+**Confirm Delete** or **Cancel**. A failed operation does not remove the row
+or show a success message. If a request cannot be confirmed because of a
+connection failure, the page asks you to refresh the list before submitting
+again; it does not automatically retry a mutation.
+
+After a successful add, edit, or delete, the transaction list reloads using
+the current search and filters. The page reports separately if the mutation
+succeeded but refreshing the list failed. Reopening the dashboard, including
+returning to it with browser Back, reloads the current month summary.
+
+To verify management, add an income and an expense, edit a record across
+months/categories/types, and check the affected summaries. Cancel an edit
+and a deletion to confirm that neither changes stored data; confirm a delete
+to verify it disappears. Try blank text, an invalid date, and non-positive
+or fractional amounts to see field-level feedback.
+
+Issue 10 was exercised against a temporary SQLite database: keyboard and
+repeated submissions produced one record, client and server field errors
+preserved form values, edits retained IDs and changed monthly/category totals,
+and cancelled/confirmed deletes behaved as expected. Simulated save, delete,
+and post-save list-refresh failures showed distinct outcomes; the list Retry,
+keyboard focus flow, 320px layout, and dashboard refresh after browser Back
+were also checked.
 
 ## API endpoints
 

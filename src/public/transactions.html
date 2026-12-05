@@ -28,6 +28,13 @@
           <p class="eyebrow">Your activity</p>
           <h2 id="transactions-title">Transactions</h2>
         </div>
+        <button
+          id="add-transaction"
+          class="button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="transaction-form-panel"
+        >Add transaction</button>
       </section>
 
       <form id="filter-form" class="filter-panel" aria-label="Search and filter transactions">
@@ -61,6 +68,83 @@
         </div>
       </form>
 
+      <section id="transaction-form-panel" class="management-panel" aria-labelledby="transaction-form-title" hidden>
+        <h2 id="transaction-form-title">Add transaction</h2>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+        <button id="refresh-after-save-failure" class="button button-secondary refresh-form-button" type="button" hidden>
+          Refresh transaction list
+        </button>
+        <form id="transaction-form" novalidate>
+          <div class="transaction-form-grid">
+            <div class="filter-field">
+              <label for="transaction-date">Date</label>
+              <input id="transaction-date" name="date" type="date" required aria-describedby="date-error">
+              <span id="date-error" class="field-error" hidden></span>
+            </div>
+            <div class="filter-field">
+              <label for="transaction-description">Description</label>
+              <input id="transaction-description" name="description" type="text" required aria-describedby="description-error">
+              <span id="description-error" class="field-error" hidden></span>
+            </div>
+            <div class="filter-field">
+              <label for="transaction-category">Category</label>
+              <input id="transaction-category" name="category" type="text" required aria-describedby="category-error">
+              <span id="category-error" class="field-error" hidden></span>
+            </div>
+            <div class="filter-field">
+              <label for="transaction-type">Type</label>
+              <select id="transaction-type" name="type" required aria-describedby="type-error">
+                <option value="">Choose income or expense</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+              <span id="type-error" class="field-error" hidden></span>
+            </div>
+            <div class="filter-field">
+              <label for="transaction-amount">Amount (whole ISK)</label>
+              <input
+                id="transaction-amount"
+                name="amount"
+                type="number"
+                min="1"
+                max="9007199254740991"
+                step="1"
+                inputmode="numeric"
+                required
+                aria-describedby="amount-error"
+              >
+              <span id="amount-error" class="field-error" hidden></span>
+            </div>
+          </div>
+          <div class="filter-actions">
+            <button id="save-transaction" class="button" type="submit">Save transaction</button>
+            <button id="cancel-transaction" class="button button-secondary" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section
+        id="delete-confirmation"
+        class="confirmation-panel"
+        role="group"
+        aria-labelledby="delete-confirmation-title"
+        aria-describedby="delete-confirmation-message"
+        hidden
+      >
+        <h2 id="delete-confirmation-title">Confirm deletion</h2>
+        <p id="delete-confirmation-message"></p>
+        <p id="delete-error" class="form-error" role="alert" hidden></p>
+        <button id="refresh-after-delete-failure" class="button button-secondary refresh-form-button" type="button" hidden>
+          Refresh transaction list
+        </button>
+        <div class="filter-actions">
+          <button id="confirm-delete" class="button button-danger" type="button">Confirm Delete</button>
+          <button id="cancel-delete" class="button button-secondary" type="button">Cancel</button>
+        </div>
+      </section>
+
+      <p id="mutation-success" class="success-message" role="status" hidden></p>
+
       <p id="loading-state" class="loading-state" role="status" aria-live="polite">
         <span class="loading-spinner" aria-hidden="true"></span>
         <span id="loading-message">Loading transactions...</span>
@@ -92,6 +176,7 @@
                 <th scope="col">Category</th>
                 <th scope="col">Type</th>
                 <th scope="col">Amount (ISK)</th>
+                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody id="transaction-rows"></tbody>

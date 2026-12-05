@@ -391,6 +391,72 @@ a:focus-visible,
   box-shadow: 0 0.4rem 1.4rem rgb(24 51 48 / 5%);
 }
 
+.management-panel,
+.confirmation-panel {
+  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.4rem 1.4rem rgb(24 51 48 / 5%);
+}
+
+.management-panel h2,
+.confirmation-panel h2 {
+  margin: 0 0 1rem;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.transaction-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field-error {
+  color: #8e2d2d;
+  font-size: 0.875rem;
+}
+
+.filter-field input[aria-invalid="true"],
+.filter-field select[aria-invalid="true"] {
+  border-color: #a63e3e;
+  box-shadow: 0 0 0 1px #a63e3e;
+}
+
+.form-error {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  color: #5e2522;
+  background: var(--red-soft);
+  border-radius: 0.55rem;
+  line-height: 1.45;
+}
+
+.refresh-form-button {
+  margin: 0 0 1rem;
+}
+
+.confirmation-panel {
+  border-left: 5px solid var(--red);
+}
+
+.confirmation-panel > p:not(.form-error) {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.success-message {
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  color: #135643;
+  background: var(--green-soft);
+  border: 1px solid #b7c9c1;
+  border-radius: 0.65rem;
+}
+
 .filter-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -444,6 +510,25 @@ a:focus-visible,
   background: var(--green-dark);
 }
 
+.button-danger {
+  background: #a63e3e;
+}
+
+.button-danger:hover {
+  background: #7d2c2c;
+}
+
+.button-small {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
 .results-heading {
   display: flex;
   align-items: baseline;
@@ -467,7 +552,7 @@ a:focus-visible,
 
 .table-scroll table {
   width: 100%;
-  min-width: 700px;
+  min-width: 790px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -555,6 +640,10 @@ a:focus-visible,
   }
 
   .filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .transaction-form-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

@@ -59,13 +59,34 @@ year-month, exact-category, and type filters combine with AND logic. The page
 reads and synchronizes `month`, `category`, `type`, and `search` URL
 parameters, including dashboard category links. It shows a matching-record
 count, preserves filter values for no-results and retry states, clears all
-filters in one action, and ignores stale responses. Transaction creation,
-editing, and confirmed deletion remain planned.
+filters in one action, and ignores stale responses.
 
-## Planned API
+Transaction management is implemented on the transactions page. The reusable
+add/edit form accepts date, description, free-text category, type, and
+positive whole-number ISK amount, validates fields before submission, and
+maps server field errors to their controls. It sends `POST /api/transactions`
+or `PUT /api/transactions/:id`; IDs remain server-controlled. Save is guarded
+against repeated submission and remains disabled while the request is active.
+Delete requires an inline confirmation identifying the transaction and sends
+`DELETE /api/transactions/:id` only after confirmation. Cancel and Escape
+dismiss the confirmation, and focus returns to the initiating control.
+
+After a successful mutation, the list reloads using active filters; records
+that no longer match disappear through the normal filtered response. A
+successful mutation followed by a failed list refresh is reported as two
+separate outcomes. Uncertain network failures do not automatically retry a
+mutation. The dashboard reloads its current summary when restored from the
+browser back-forward cache.
+
+Issue 10 verification against a temporary SQLite database passed for create
+and edit flows, ID preservation, field errors and value retention, delete
+confirmation/cancellation, failure handling and list retry, monthly/category
+totals, keyboard focus, 320px layout, and dashboard refresh after browser Back.
+
+## API endpoints
 
 The `GET`, `POST`, `PUT`, and `DELETE` endpoints below are implemented
-in `src/server.js`. Transaction forms remain planned.
+in `src/server.js`, including transaction forms and management workflows.
 
 ### `GET /api/summary?month=2026-11`
 
@@ -136,8 +157,9 @@ in `src/server.js`. Transaction forms remain planned.
    add category-to-transaction navigation in Issue 9 (completed).
 6. Build transaction listing, search, and filters (completed in Issue 9).
 7. Implement create, edit, and delete endpoints (completed in Issue 7); build
-   transaction forms separately.
-8. Verify month/category navigation, filters, persistence, and repeat imports.
+   transaction forms and confirmed deletion (completed in Issue 10).
+8. Verify month/category navigation, filters, transaction management,
+   persistence, and repeat imports.
 9. Document setup and usage.
 
 ## Separate future upgrade
