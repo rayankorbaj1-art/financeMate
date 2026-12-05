@@ -5,9 +5,9 @@ the selected month. Users record income and expenses in Icelandic krónur (ISK)
 and can review monthly totals, spending categories, and individual
 transactions.
 
-## First-version goals
+## First-version features
 
-The first version will include:
+The first version includes:
 
 - A monthly dashboard with income, expenses, and the difference between them
 - Spending totals grouped by category
@@ -20,47 +20,46 @@ The first version will include:
 Category budgets are intentionally excluded from the first version. They are
 planned as a separate upgrade after the core tracker is stable.
 
-## Planned technology
+## Requirements and technology
 
-- Node.js 24.x
-- Express
+- Node.js 24.x and npm
+- Express 5
 - SQLite via Node.js's built-in `node:sqlite` module (experimental in Node 24)
 - HTML, CSS, and vanilla JavaScript
 
 ## Setup
 
-Use Node.js 24.x and npm. Install the exact dependencies recorded in the lock
-file from the project root:
+Use Node.js 24.x and npm from the project root. Install the exact dependencies
+recorded in the lock file:
 
 ```sh
 npm ci
 ```
 
-The project commands are:
-
-| Command | Purpose | Status |
-|---|---|---|
-| `npm run profile` | Validate and summarize the starter data before import. | Available; implemented in Issue 4. |
-| `npm run db:setup` | Create the SQLite database and explicitly import validated starter data. | Available; repeat runs skip existing IDs and preserve their records. |
-| `npm start` | Start the Express API and serve files from `src/public`. | Available; opens the existing database without re-importing starter data. |
-
-After installing dependencies with `npm ci`, `npm run profile`,
-`npm run db:setup`, and `npm start` are usable.
-
-The SQLite database will be located at `src/db/database.sqlite`, relative to
-the project root. The database and its SQLite sidecar files are generated
-files and are excluded from Git. Run `npm run db:setup` explicitly to create
-the schema and import validated starter data. Repeating setup revalidates the
-source, skips existing IDs, and leaves their stored records unchanged. Normal
-application startup will open the existing database without importing starter
-data.
-
-For isolated setup checks, optional dataset and database paths can be passed
-after `--`, for example:
+Profile the starter data before setup:
 
 ```sh
-npm run db:setup -- data/transactions.json temp/test.sqlite
+npm run profile
 ```
+
+Expected result: `PASS`, 20 records total, 10 records each in 2026-10 and
+2026-11, 4 income and 16 expense records, with no validation problems.
+
+Create the database and explicitly import the validated starter data:
+
+```sh
+npm run db:setup
+```
+
+The first setup reports 20 inserted and 0 skipped. The database is
+`src/db/database.sqlite`, relative to the project root. Setup may be rerun:
+it revalidates the source, skips existing IDs, leaves those records unchanged,
+and reports the inserted and skipped counts. Normal startup does not import
+starter data.
+
+The database and SQLite sidecar files are generated and excluded from Git.
+Normal application startup opens the existing database without importing
+starter data.
 
 Transaction IDs follow `txn-NNN`. The database setup module's
 `generateNextId(database)` helper persists ID allocation so a deleted ID is
@@ -100,6 +99,9 @@ By default, the server listens at `http://127.0.0.1:3000`. It opens
 `src/db/database.sqlite` for reads and writes and never imports starter data.
 If the database or transaction table is missing, startup instructs you to run
 `npm run db:setup`.
+
+Open the dashboard at <http://127.0.0.1:3000/> or the transaction list at
+<http://127.0.0.1:3000/transactions.html>.
 
 ## Monthly dashboard
 
@@ -197,6 +199,20 @@ code and wraps at thousands-group boundaries. The temporary database was
 removed after testing; the real database and starter data were not changed.
 Repeated retry failures were not directly exercised. These checks do not
 include a physical mobile device, a screen reader, or other browser engines.
+
+## Known limitations
+
+- IDs use the fixed `txn-NNN` format, so the allocator supports IDs only
+  through `txn-999`. When the ID space is exhausted, creating a transaction
+  returns HTTP `409`; deleted IDs are not reused.
+- Node.js 24 marks its built-in `node:sqlite` module as experimental, so Node
+  may print an `ExperimentalWarning` during setup or startup.
+- The first version supports one local SQLite database and ISK only. User
+  accounts, authentication, exports, recurring transactions, multiple
+  currencies, and category budgets are out of scope.
+
+See the [final acceptance results](docs/acceptance-results.md) for requirement
+coverage, verification methods, and checks that were unavailable.
 
 ## API endpoints
 
