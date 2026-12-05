@@ -31,27 +31,30 @@ write-ahead log sidecars, should be excluded from Git.
 
 ### Dashboard
 
-The dashboard will allow selection of a year and month, including months with
-no transactions. For the selected year-month it will show:
+The monthly dashboard is implemented in `src/public/index.html`,
+`src/public/dashboard.js`, and `src/public/style.css`. Its accessible
+year-month selector accepts any month, including October and November 2026
+and months without transactions. For the selected year-month it shows:
 
 - Monthly income: the sum of `income` transactions.
 - Monthly expenses: the sum of `expense` transactions.
 - Difference: income minus expenses.
 - Expense totals grouped by category; income is excluded from category totals.
 
-Selecting a category total will navigate to the transactions page while
-passing the selected year-month, category, and expense type (`expense`). The
-destination list will apply all three filters and allow the user to change or
-clear them.
+The page requests `/api/summary?month=YYYY-MM`, formats whole-number ISK
+totals, and displays the month represented by the result. It has visible
+loading, error/retry, and empty-month states. Empty months show zero totals
+and "No transactions for this month." New month requests cancel or ignore
+older responses and hide prior values while loading. Category-to-transaction
+navigation, passing year-month, category, and `type=expense`, is planned for
+Issue 9.
 
 ### Transactions
 
-The transactions page will show matching transaction dates, descriptions,
-categories, types, and whole-ISK amounts. It will provide search and optional
-year-month, category, and type filters, plus forms to add or edit transactions
-and a confirmed delete action. Search and filters will follow the shared rules
-above. Empty results, loading failures, validation errors, and save/delete
-failures will be communicated without discarding entered form values.
+The transactions page will provide a list, search, optional year-month,
+category, and type filters. Browsing and category navigation will be built in
+Issue 9. Transaction creation, editing, and confirmed deletion forms remain
+planned for a later issue. Search and filters follow the shared rules above.
 
 ## Planned API
 
@@ -123,7 +126,8 @@ in `src/server.js`. Transaction forms remain planned.
    `src/db/database.sqlite` and import validated starter data; exclude the
    generated database files from Git.
 4. Implement summary and transaction read endpoints (completed in Issue 6).
-5. Build the dashboard with monthly calculations and category navigation.
+5. Build the monthly dashboard and summary states (completed in Issue 8);
+   add category-to-transaction navigation in Issue 9.
 6. Build transaction listing, search, and filters.
 7. Implement create, edit, and delete endpoints (completed in Issue 7); build
    transaction forms separately.

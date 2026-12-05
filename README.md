@@ -85,8 +85,9 @@ and amounts before database import.
 
 The project includes its documentation, starter dataset, data dictionary,
 Node.js dependency setup, data profiler, database setup logic, SQLite storage,
-and transaction API. The API supports creating, editing, and deleting
-transactions; browser pages remain planned.
+transaction API, and monthly dashboard. The API supports creating, editing,
+and deleting transactions; transaction browsing and category navigation
+remain planned for later issues.
 
 ## Running the server
 
@@ -100,6 +101,20 @@ By default, the server listens at `http://127.0.0.1:3000`. It opens
 `src/db/database.sqlite` for reads and writes and never imports starter data.
 If the database or transaction table is missing, startup instructs you to run
 `npm run db:setup`.
+
+## Monthly dashboard
+
+The dashboard is served at `http://127.0.0.1:3000/` after setup. It opens on
+October 2026 and lets you choose any year-month, including months without
+transactions. It displays the selected month's income, expenses, difference,
+and expense totals by category, using whole-number ISK formatting. Category
+totals include expenses only. Category-to-transaction navigation is planned
+for Issue 9.
+
+To verify it, run `npm start`, compare October and November with
+`/api/summary?month=2026-10` and `/api/summary?month=2026-11`, then select an
+empty month such as December 2026. A loading message appears during requests;
+if a request fails, use **Retry** to reload the currently selected month.
 
 ## API endpoints
 
