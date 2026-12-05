@@ -43,6 +43,7 @@
   const errorMessage = document.querySelector('#error-message');
   const retryButton = document.querySelector('#retry-button');
   const resultsPanel = document.querySelector('#results-panel');
+  const resultsTitle = document.querySelector('#results-title');
   const resultCount = document.querySelector('#result-count');
   const noResults = document.querySelector('#no-results');
   const tableScroll = document.querySelector('#table-scroll');
@@ -187,6 +188,7 @@
   }
 
   async function loadTransactions(options = {}) {
+    const retryHadFocus = document.activeElement === retryButton;
     if (options.afterMutation) {
       pendingMutationRefresh = options.afterMutation;
       mutationSuccess.textContent = `${pendingMutationRefresh} Refreshing the transaction list...`;
@@ -209,6 +211,9 @@
 
     loadingMessage.textContent = 'Loading transactions...';
     loadingState.hidden = false;
+    if (retryHadFocus) {
+      loadingState.focus();
+    }
     errorState.hidden = true;
     resultsPanel.hidden = true;
     resultsPanel.setAttribute('aria-busy', 'true');
@@ -222,10 +227,14 @@
       }
       const transactions = validateTransactions(payload);
       if (isCurrentRequest()) {
+        const returnFocusToResults = retryHadFocus && document.activeElement === loadingState;
         renderTransactions(transactions);
         resultsPanel.setAttribute('aria-busy', 'false');
         resultsPanel.hidden = false;
         loadingState.hidden = true;
+        if (returnFocusToResults) {
+          resultsTitle.focus();
+        }
         if (refreshContext) {
           mutationSuccess.textContent = refreshContext;
           mutationSuccess.hidden = false;
@@ -256,7 +265,11 @@
           mutationSuccess.hidden = false;
           message = 'The operation succeeded, but the transaction list could not be refreshed. Use Retry to reload it.';
         }
+        const returnFocusToRetry = retryHadFocus && document.activeElement === loadingState;
         showListError(message);
+        if (returnFocusToRetry) {
+          retryButton.focus();
+        }
       }
     } finally {
       if (requestId === latestRequest) {

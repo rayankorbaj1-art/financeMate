@@ -48,6 +48,12 @@ a:focus-visible,
   outline-offset: 3px;
 }
 
+.loading-state:focus,
+.section-title:focus {
+  outline: 3px solid #d88e28;
+  outline-offset: 3px;
+}
+
 .page-width {
   width: min(100% - 2rem, 68rem);
   margin-inline: auto;
@@ -281,6 +287,14 @@ a:focus-visible,
 
 .summary-value.is-zero {
   color: var(--muted);
+}
+
+.currency-prefix {
+  white-space: nowrap;
+}
+
+.amount-digit-group {
+  white-space: nowrap;
 }
 
 .empty-message {

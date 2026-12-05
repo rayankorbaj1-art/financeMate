@@ -83,6 +83,31 @@ and edit flows, ID preservation, field errors and value retention, delete
 confirmation/cancellation, failure handling and list retry, monthly/category
 totals, keyboard focus, 320px layout, and dashboard refresh after browser Back.
 
+## Mobile and keyboard verification
+
+Issue 11 was checked directly in Chrome 150.0.7871.250 (Electron 43.8.13) at
+320x900 and 1280x900 viewports with an isolated SQLite database. Both pages
+were reviewed at 320px in normal, loading, empty, and error states; the
+transactions page was also checked in form-validation and delete-confirmation
+states. Long unbroken descriptions and categories, large ISK amounts, and
+horizontal table overflow stayed within their intended page or table regions.
+
+Keyboard-only browser checks covered navigation, year-month selection,
+dashboard category links, search and combined filters, clearing, retry,
+add/edit/cancel/save, and delete/cancel/confirm. Browser Back restored the
+dashboard and refreshed its selected month. A simulated failed load followed
+by successful Retry restored results and moved focus to the results heading.
+DOM inspection verified labels, field-error descriptions, hidden-control
+exclusion from keyboard navigation, and visible focus. Keyboard focus on a
+row action scrolls the table region to reveal it; direct arrow-key scrolling
+of the focused region was not observed. Large negative totals retain the sign
+with the currency code and wrap at thousands-group boundaries.
+
+The temporary database was removed; the real database and starter data were
+preserved. Repeated retry failures were not directly exercised. These are
+desktop-browser checks using responsive viewport sizes, not tests on a
+physical phone, with a screen reader, or in other browser engines.
+
 ## API endpoints
 
 The `GET`, `POST`, `PUT`, and `DELETE` endpoints below are implemented

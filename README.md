@@ -172,6 +172,32 @@ and post-save list-refresh failures showed distinct outcomes; the list Retry,
 keyboard focus flow, 320px layout, and dashboard refresh after browser Back
 were also checked.
 
+## Mobile and keyboard accessibility
+
+Issue 11 was checked directly in Chrome 150.0.7871.250 (Electron 43.8.13) at
+320x900 and 1280x900 viewports using an isolated SQLite database. At 320px,
+both pages stayed within the viewport, including with long descriptions,
+categories, and large ISK amounts. The transaction table remained horizontally
+scrollable inside its own region; moving keyboard focus to a row action scrolled
+that region to reveal it without widening the page.
+
+Keyboard-only browser checks covered page navigation, month selection,
+dashboard category navigation, combined search and filters, clearing filters,
+no-results and retry states, adding and validating a transaction, editing and
+cancelling, and cancelling or confirming deletion. Loading, empty, error,
+form-validation, and delete-confirmation states were inspected at the mobile
+viewport. A simulated failed load followed by Retry restored the data and
+placed focus on the results heading. Returning from a category link with
+browser Back refreshed the selected dashboard month.
+
+Browser DOM inspection confirmed associated labels and field-error
+descriptions, visible keyboard focus, and that hidden form/confirmation
+controls are skipped. A large negative total keeps its sign with the currency
+code and wraps at thousands-group boundaries. The temporary database was
+removed after testing; the real database and starter data were not changed.
+Repeated retry failures were not directly exercised. These checks do not
+include a physical mobile device, a screen reader, or other browser engines.
+
 ## API endpoints
 
 ### `GET /api/transactions`

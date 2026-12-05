@@ -40,6 +40,29 @@
     return Number.isSafeInteger(value);
   }
 
+  function renderCurrency(target, value) {
+    const parts = currencyFormatter.formatToParts(Math.abs(value));
+    const currency = parts.find((part) => part.type === 'currency')?.value || 'ISK';
+    const sign = value < 0
+      ? currencyFormatter.formatToParts(value).find((part) => part.type === 'minusSign')?.value || '-'
+      : '';
+    const prefix = document.createElement('span');
+    prefix.className = 'currency-prefix';
+    prefix.textContent = `${sign}${currency}`;
+    target.replaceChildren(prefix, document.createTextNode(' '));
+
+    for (const part of parts) {
+      if (part.type === 'integer') {
+        const group = document.createElement('span');
+        group.className = 'amount-digit-group';
+        group.textContent = part.value;
+        target.append(group);
+      } else if (part.type === 'group') {
+        target.append(document.createTextNode(part.value));
+      }
+    }
+  }
+
   function validateSummary(summary, requestedMonth) {
     if (!summary || typeof summary !== 'object' || summary.month !== requestedMonth) {
       throw new Error('The server returned a summary for a different month.');
@@ -127,9 +150,9 @@
     const label = monthLabel(month);
     selectedMonth.textContent = `Showing ${label}`;
     summaryTitle.textContent = `Monthly totals for ${label}`;
-    incomeValue.textContent = currencyFormatter.format(summary.income);
-    expensesValue.textContent = currencyFormatter.format(summary.expenses);
-    differenceValue.textContent = currencyFormatter.format(summary.difference);
+    renderCurrency(incomeValue, summary.income);
+    renderCurrency(expensesValue, summary.expenses);
+    renderCurrency(differenceValue, summary.difference);
     differenceValue.classList.toggle('is-negative', summary.difference < 0);
     differenceValue.classList.toggle('is-positive', summary.difference > 0);
     differenceValue.classList.toggle('is-zero', summary.difference === 0);
@@ -146,6 +169,7 @@
   }
 
   async function loadSummary(month) {
+    const retryHadFocus = document.activeElement === retryButton;
     const requestId = ++latestRequest;
     if (activeController) {
       activeController.abort();
@@ -159,6 +183,9 @@
     selectedMonth.textContent = `Showing ${label}`;
     loadingMessage.textContent = `Loading summary for ${label}...`;
     loadingState.hidden = false;
+    if (retryHadFocus) {
+      loadingState.focus();
+    }
     errorState.hidden = true;
     summaryContent.hidden = true;
     summaryContent.setAttribute('aria-busy', 'true');
@@ -179,11 +206,19 @@
       }
       const summary = validateSummary(payload, month);
       if (isCurrentRequest()) {
+        const returnFocusToSummary = retryHadFocus && document.activeElement === loadingState;
         renderSummary(summary, month);
+        if (returnFocusToSummary) {
+          summaryTitle.focus();
+        }
       }
     } catch (error) {
       if (isCurrentRequest() && error.name !== 'AbortError') {
+        const returnFocusToRetry = retryHadFocus && document.activeElement === loadingState;
         showError(label);
+        if (returnFocusToRetry) {
+          retryButton.focus();
+        }
       }
     } finally {
       if (requestId === latestRequest) {
@@ -194,5 +229,9 @@
 
   monthInput.addEventListener('change', () => loadSummary(monthInput.value));
   retryButton.addEventListener('click', () => loadSummary(monthInput.value));
-  loadSummary(monthInput.value);
+  window.addEventListener('pageshow', () => {
+    window.setTimeout(() => {
+      loadSummary(monthInput.value);
+    }, 0);
+  });
 })();
