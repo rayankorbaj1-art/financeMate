@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123b36">
+    <title>Transactions | Money Wise</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/transactions.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page-width site-header-content">
+        <div>
+          <p class="eyebrow">Personal finance</p>
+          <h1>Money Wise</h1>
+        </div>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="/">Dashboard</a>
+          <a href="/transactions.html" aria-current="page">Transactions</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-width dashboard transactions-page">
+      <section class="dashboard-toolbar" aria-labelledby="transactions-title">
+        <div>
+          <p class="eyebrow">Your activity</p>
+          <h2 id="transactions-title">Transactions</h2>
+        </div>
+      </section>
+
+      <form id="filter-form" class="filter-panel" aria-label="Search and filter transactions">
+        <div class="filter-grid">
+          <div class="filter-field filter-field-search">
+            <label for="search-input">Search description or category</label>
+            <input id="search-input" name="search" type="search" autocomplete="off">
+          </div>
+          <div class="filter-field">
+            <label for="month-filter">Year and month</label>
+            <input id="month-filter" name="month" type="month">
+          </div>
+          <div class="filter-field">
+            <label for="category-filter">Category (exact match)</label>
+            <input id="category-filter" name="category" type="text" autocomplete="off">
+          </div>
+          <div class="filter-field">
+            <label for="type-filter">Transaction type</label>
+            <select id="type-filter" name="type">
+              <option value="">All types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="button" type="submit">Apply filters</button>
+          <button id="clear-filters" class="button button-secondary" type="button">
+            Clear search and filters
+          </button>
+        </div>
+      </form>
+
+      <p id="loading-state" class="loading-state" role="status" aria-live="polite">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <span id="loading-message">Loading transactions...</span>
+      </p>
+
+      <section id="error-state" class="error-panel" role="alert" hidden>
+        <div>
+          <h2>Transactions unavailable</h2>
+          <p id="error-message"></p>
+        </div>
+        <button id="retry-button" class="button button-retry" type="button">Retry</button>
+      </section>
+
+      <section id="results-panel" aria-labelledby="results-title" aria-busy="true" hidden>
+        <div class="results-heading">
+          <h2 id="results-title" class="section-title">Matching transactions</h2>
+          <p id="result-count" class="result-count" aria-live="polite"></p>
+        </div>
+        <p id="no-results" class="empty-message" role="status" hidden>
+          No transactions match these search and filter values.
+        </p>
+        <div id="table-scroll" class="table-scroll" role="region" aria-label="Transaction results" tabindex="0">
+          <table>
+            <caption class="visually-hidden">Transactions matching the current search and filters</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Type</th>
+                <th scope="col">Amount (ISK)</th>
+              </tr>
+            </thead>
+            <tbody id="transaction-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width">All amounts are shown in Icelandic krónur (ISK).</div>
+    </footer>
+  </body>
+</html>

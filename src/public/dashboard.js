@@ -65,7 +65,7 @@
     return summary;
   }
 
-  function renderCategories(categories) {
+  function renderCategories(categories, month) {
     categoryList.replaceChildren();
     categoryEmpty.hidden = categories.length !== 0;
     if (categories.length === 0) {
@@ -80,8 +80,15 @@
       const labels = document.createElement('div');
       labels.className = 'category-labels';
 
-      const name = document.createElement('span');
+      const name = document.createElement('a');
       name.className = 'category-name';
+      const query = new URLSearchParams({
+        month,
+        category: item.category,
+        type: 'expense',
+      });
+      name.href = `/transactions.html?${query}`;
+      name.setAttribute('aria-label', `View ${item.category} expenses for ${monthLabel(month)}`);
       name.textContent = item.category;
 
       const amount = document.createElement('span');
@@ -131,7 +138,7 @@
       && summary.expenses === 0
       && summary.categories.length === 0;
     emptyMonth.hidden = !isEmpty;
-    renderCategories(summary.categories);
+    renderCategories(summary.categories, month);
     summaryContent.setAttribute('aria-busy', 'false');
     summaryContent.hidden = false;
     loadingState.hidden = true;

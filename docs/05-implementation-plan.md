@@ -46,15 +46,21 @@ totals, and displays the month represented by the result. It has visible
 loading, error/retry, and empty-month states. Empty months show zero totals
 and "No transactions for this month." New month requests cancel or ignore
 older responses and hide prior values while loading. Category-to-transaction
-navigation, passing year-month, category, and `type=expense`, is planned for
-Issue 9.
+navigation is implemented: each category link passes the selected year-month,
+category, and `type=expense` to the transactions page.
 
 ### Transactions
 
-The transactions page will provide a list, search, optional year-month,
-category, and type filters. Browsing and category navigation will be built in
-Issue 9. Transaction creation, editing, and confirmed deletion forms remain
-planned for a later issue. Search and filters follow the shared rules above.
+The transaction browsing page is implemented in
+`src/public/transactions.html` and `src/public/transactions.js`, using the
+shared stylesheet. It lists dates, descriptions, categories, types, and
+whole-ISK amounts. Search covers descriptions and categories, and optional
+year-month, exact-category, and type filters combine with AND logic. The page
+reads and synchronizes `month`, `category`, `type`, and `search` URL
+parameters, including dashboard category links. It shows a matching-record
+count, preserves filter values for no-results and retry states, clears all
+filters in one action, and ignores stale responses. Transaction creation,
+editing, and confirmed deletion remain planned.
 
 ## Planned API
 
@@ -127,8 +133,8 @@ in `src/server.js`. Transaction forms remain planned.
    generated database files from Git.
 4. Implement summary and transaction read endpoints (completed in Issue 6).
 5. Build the monthly dashboard and summary states (completed in Issue 8);
-   add category-to-transaction navigation in Issue 9.
-6. Build transaction listing, search, and filters.
+   add category-to-transaction navigation in Issue 9 (completed).
+6. Build transaction listing, search, and filters (completed in Issue 9).
 7. Implement create, edit, and delete endpoints (completed in Issue 7); build
    transaction forms separately.
 8. Verify month/category navigation, filters, persistence, and repeat imports.

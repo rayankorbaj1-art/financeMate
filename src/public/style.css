@@ -34,12 +34,16 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+.table-scroll:focus-visible {
   outline: 3px solid #d88e28;
   outline-offset: 3px;
 }
@@ -56,6 +60,13 @@ input:focus-visible {
   border-bottom: 4px solid var(--accent);
 }
 
+.site-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
 .site-header .eyebrow {
   margin-bottom: 0.35rem;
   color: #c9ddd5;
@@ -65,6 +76,28 @@ input:focus-visible {
   margin: 0;
   font-size: clamp(1.8rem, 5vw, 2.45rem);
   letter-spacing: -0.035em;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  color: #ffffff;
+  font-weight: 650;
+  text-decoration: none;
+  border-radius: 0.55rem;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  background: rgb(255 255 255 / 14%);
 }
 
 .dashboard {
@@ -306,6 +339,16 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.category-link {
+  color: var(--green);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.16em;
+}
+
+.category-link:hover {
+  color: var(--green-dark);
+}
+
 .category-amount {
   flex: 0 0 auto;
   color: var(--muted);
@@ -335,7 +378,159 @@ input:focus-visible {
   font-size: 0.85rem;
 }
 
+.transactions-page > .dashboard-toolbar {
+  margin-bottom: 1.5rem;
+}
+
+.filter-panel {
+  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.4rem 1.4rem rgb(24 51 48 / 5%);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.filter-field {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.filter-field-search {
+  grid-column: span 2;
+}
+
+.filter-field label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.filter-field input,
+.filter-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.7rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #9aada6;
+  border-radius: 0.6rem;
+}
+
+.filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.button-secondary {
+  color: var(--green-dark);
+  background: #e8f1ed;
+  border: 1px solid #b7c9c1;
+}
+
+.button-secondary:hover {
+  color: #ffffff;
+  background: var(--green-dark);
+}
+
+.results-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.result-count {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.table-scroll table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table-scroll th {
+  color: var(--green-dark);
+  background: #e8f1ed;
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.table-scroll tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.transaction-date,
+.transaction-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-badge {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
+.type-income {
+  color: #135643;
+  background: var(--green-soft);
+}
+
+.type-expense {
+  color: #75332e;
+  background: var(--red-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 @media (max-width: 680px) {
+  .site-header-content {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
   .dashboard-toolbar {
     align-items: stretch;
     flex-direction: column;
@@ -357,6 +552,28 @@ input:focus-visible {
 
   .button-retry {
     width: 100%;
+  }
+
+  .filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-field-search {
+    grid-column: auto;
+  }
+
+  .filter-actions {
+    flex-direction: column;
+  }
+
+  .filter-actions .button {
+    width: 100%;
+  }
+
+  .results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
   }
 }
 

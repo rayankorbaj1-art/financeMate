@@ -85,9 +85,9 @@ and amounts before database import.
 
 The project includes its documentation, starter dataset, data dictionary,
 Node.js dependency setup, data profiler, database setup logic, SQLite storage,
-transaction API, and monthly dashboard. The API supports creating, editing,
-and deleting transactions; transaction browsing and category navigation
-remain planned for later issues.
+transaction API, monthly dashboard, and transaction browsing with search,
+filters, and dashboard category navigation. Transaction creation, editing,
+and deletion are available through the API; browser forms remain planned.
 
 ## Running the server
 
@@ -108,13 +108,35 @@ The dashboard is served at `http://127.0.0.1:3000/` after setup. It opens on
 October 2026 and lets you choose any year-month, including months without
 transactions. It displays the selected month's income, expenses, difference,
 and expense totals by category, using whole-number ISK formatting. Category
-totals include expenses only. Category-to-transaction navigation is planned
-for Issue 9.
+totals include expenses only. Each category name links to the Transactions
+page with the selected year-month, category, and expense type applied.
 
 To verify it, run `npm start`, compare October and November with
 `/api/summary?month=2026-10` and `/api/summary?month=2026-11`, then select an
 empty month such as December 2026. A loading message appears during requests;
 if a request fails, use **Retry** to reload the currently selected month.
+
+## Transaction browsing
+
+Open `http://127.0.0.1:3000/transactions.html` or use the Transactions link
+in the page navigation. The page lists dates, descriptions, categories, types,
+and amounts in whole-number ISK format. Search matches description or
+category text case-insensitively; the optional year-month, exact category,
+and type filters combine with the search and one another using AND logic.
+Use **Clear search and filters** to return to the complete transaction list.
+
+The page reads `month`, `category`, `type`, and `search` from the URL and
+keeps those values synchronized with its controls. For example,
+`/transactions.html?month=2026-11&category=Groceries&type=expense` shows
+November expenses in the Groceries category. Dashboard category links create
+this year-month/category/expense-filtered URL for the selected dashboard month.
+Loading and error states are shown separately from results; **Retry** repeats
+the request using the current controls.
+
+To verify browsing, open the transaction page with no filters, then try
+search text, a year-month, category, and type individually and in combination.
+Use a dashboard category link to check that only its selected month's
+expenses appear, then clear the filters to restore all records.
 
 ## API endpoints
 
