@@ -36,11 +36,11 @@ file from the project root:
 npm ci
 ```
 
-The planned project commands are:
+The project commands are:
 
 | Command | Purpose | Status |
 |---|---|---|
-| `npm run profile` | Validate and summarize the starter data before import. | Awaiting `scripts/profile-data.js` (Issue 4). |
+| `npm run profile` | Validate and summarize the starter data before import. | Available; implemented in Issue 4. |
 | `npm run db:setup` | Create the SQLite database and explicitly import validated starter data. | Awaiting `src/db/setup.js` and the profiler from Issue 4. |
 | `npm start` | Start the Express application using the existing database without re-importing starter data. | Awaiting `src/server.js`. |
 
@@ -55,16 +55,16 @@ files and are excluded from Git.
 
 - `data/` - Starter transaction data and its data dictionary
 - `docs/` - Product notes, requirements, data checks, and implementation plans
-- `scripts/` - Planned utilities for inspecting starter data
+- `scripts/` - Utilities for inspecting starter data
 - `src/` - Server, database setup, and browser files
 
 ## Starter data
 
 The fictional starter dataset covers October and November 2026 and is defined
 in `data/transactions.json`; its fields and validation rules are described in
-`data/DATA_DICTIONARY.md`. The planned profiler will check record counts,
-month coverage, missing values, duplicate IDs, transaction types, categories,
-dates, and amounts before database import.
+`data/DATA_DICTIONARY.md`. Run `npm run profile` to check record counts, month
+coverage, missing values, duplicate IDs, transaction types, categories, dates,
+and amounts before database import.
 
 ## Development status
 
