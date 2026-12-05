@@ -41,15 +41,30 @@ The project commands are:
 | Command | Purpose | Status |
 |---|---|---|
 | `npm run profile` | Validate and summarize the starter data before import. | Available; implemented in Issue 4. |
-| `npm run db:setup` | Create the SQLite database and explicitly import validated starter data. | Awaiting `src/db/setup.js` and the profiler from Issue 4. |
+| `npm run db:setup` | Create the SQLite database and explicitly import validated starter data. | Available; repeat runs skip existing IDs and preserve their records. |
 | `npm start` | Start the Express application using the existing database without re-importing starter data. | Awaiting `src/server.js`. |
 
-Only `npm ci` is currently usable. The three project commands are configured
-but their target files have not yet been added.
+After installing dependencies with `npm ci`, `npm run profile` and
+`npm run db:setup` are usable. Server startup will be available in Issue 6.
 
 The SQLite database will be located at `src/db/database.sqlite`, relative to
 the project root. The database and its SQLite sidecar files are generated
-files and are excluded from Git.
+files and are excluded from Git. Run `npm run db:setup` explicitly to create
+the schema and import validated starter data. Repeating setup revalidates the
+source, skips existing IDs, and leaves their stored records unchanged. Normal
+application startup will open the existing database without importing starter
+data.
+
+For isolated setup checks, optional dataset and database paths can be passed
+after `--`, for example:
+
+```sh
+npm run db:setup -- data/transactions.json temp/test.sqlite
+```
+
+Transaction IDs follow `txn-NNN`. The database setup module's
+`generateNextId(database)` helper persists ID allocation so a deleted ID is
+not reused; this three-digit format supports IDs through `txn-999`.
 
 ## Project layout
 
@@ -68,9 +83,10 @@ and amounts before database import.
 
 ## Development status
 
-The project includes its documentation, starter dataset, data dictionary, and
-Node.js dependency setup. The profiling script, database setup logic, Express
-server, and frontend are planned but not yet implemented.
+The project includes its documentation, starter dataset, data dictionary,
+Node.js dependency setup, data profiler, database setup logic, and SQLite
+storage. The Express server, frontend, and transaction mutation endpoints are
+planned but not yet implemented.
 
 ## Future upgrade: category budgets
 
